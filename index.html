@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Bot — a futures trading system by Arwen Sorcenelli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAFAF7;
+    --ink:#17211C;
+    --muted:#5D665F;
+    --grid:#DEDCD2;
+    --gain:#0E7A4B;
+    --loss:#C2452D;
+    --card:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    line-height:1.6;
+    font-size:17px;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+
+  /* ticker rule */
+  .tickerline{
+    border-bottom:1px solid var(--grid);
+    padding:14px 0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:.06em;
+    color:var(--muted);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+  .tickerline .up{color:var(--gain)}
+
+  header.hero{padding:88px 0 56px;border-bottom:1px solid var(--grid)}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:26px;
+  }
+  h1{
+    font-weight:700;
+    font-size:clamp(38px,6.4vw,64px);
+    line-height:1.06;
+    letter-spacing:-0.02em;
+    max-width:15ch;
+  }
+  h1 .gain{color:var(--gain)}
+  .hero p.sub{
+    margin-top:26px;max-width:56ch;color:var(--muted);font-size:19px;
+  }
+  .hero p.sub strong{color:var(--ink)}
+
+  /* asymmetry bars — the signature */
+  .asym{margin-top:44px}
+  .asym .row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .asym .label{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;
+    width:96px;flex-shrink:0;color:var(--muted);
+  }
+  .asym .bar{height:34px;border-radius:3px;position:relative;min-width:60px}
+  .asym .bar.win{background:var(--gain);width:min(100%,520px)}
+  .asym .bar.lose{background:var(--loss);width:min(48%,250px)}
+  .asym .bar span{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    color:#fff;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;
+  }
+  .asym .note{font-size:14px;color:var(--muted);margin-top:6px}
+
+  section{padding:64px 0;border-bottom:1px solid var(--grid)}
+  h2{
+    font-size:15px;font-family:'IBM Plex Mono',monospace;font-weight:500;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:32px;
+  }
+
+  /* stats table */
+  table.blotter{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:15px}
+  table.blotter td{padding:13px 8px;border-bottom:1px solid var(--grid)}
+  table.blotter td:last-child{text-align:right;font-weight:600}
+  table.blotter tr td:first-child{color:var(--muted);font-family:'IBM Plex Sans',sans-serif}
+  .pos{color:var(--gain)}
+  .neg{color:var(--loss)}
+  .statnote{font-size:14px;color:var(--muted);margin-top:16px;max-width:60ch}
+
+  /* rules */
+  .rules{display:grid;gap:0}
+  .rule{
+    display:grid;grid-template-columns:110px 1fr;gap:20px;
+    padding:26px 0;border-bottom:1px solid var(--grid);
+  }
+  .rule:last-child{border-bottom:none}
+  .rule .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;
+    color:var(--gain);letter-spacing:.08em;padding-top:3px;
+  }
+  .rule h3{font-size:19px;font-weight:600;margin-bottom:6px}
+  .rule p{color:var(--muted);font-size:16px;max-width:62ch}
+
+  /* chart */
+  .chart img{width:100%;border:1px solid var(--grid);border-radius:4px;background:var(--card)}
+  .chart .cap{font-size:14px;color:var(--muted);margin-top:12px;font-family:'IBM Plex Mono',monospace}
+
+  /* learnings */
+  .learn p{max-width:66ch;margin-bottom:20px}
+  .learn p strong{font-weight:600}
+
+  /* footer */
+  footer{padding:56px 0 72px}
+  .links{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:34px}
+  .links a{
+    color:var(--ink);font-weight:600;text-decoration:none;
+    border-bottom:2px solid var(--gain);padding-bottom:2px;
+  }
+  .links a:hover{color:var(--gain)}
+  .links a:focus-visible{outline:2px solid var(--gain);outline-offset:4px}
+  .disclaimer{
+    font-size:13.5px;color:var(--muted);max-width:70ch;
+    border-left:3px solid var(--grid);padding-left:16px;
+  }
+
+  @media(max-width:600px){
+    .rule{grid-template-columns:1fr;gap:6px}
+    header.hero{padding:56px 0 44px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="tickerline">
+    <span>TREND-BOT / ES FUTURES</span>
+    <span>2015-03-16 &rarr; 2026-07-16</span>
+    <span class="up">P&amp;L +$3,272.35</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">A trading systems project &mdash; Arwen Sorcenelli</div>
+    <h1>It loses 64% of its trades. <span class="gain">It's still profitable.</span></h1>
+    <p class="sub">I built a trend-following algorithm in Python and backtested it on <strong>11 years of real S&amp;P 500 futures data</strong>. The edge isn't predicting the market &mdash; it's making the average win twice the size of the average loss.</p>
+
+    <div class="asym" aria-label="Average win versus average loss">
+      <div class="row">
+        <div class="label">AVG WIN</div>
+        <div class="bar win"><span>+$1,000.67</span></div>
+      </div>
+      <div class="row">
+        <div class="label">AVG LOSS</div>
+        <div class="bar lose"><span>&minus;$479.51</span></div>
+      </div>
+      <div class="note">Drawn to scale. That gap is the entire strategy.</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Backtest results &mdash; ES futures, daily bars</h2>
+    <table class="blotter">
+      <tr><td>Period</td><td>2015-03-16 &rarr; 2026-07-16</td></tr>
+      <tr><td>Starting capital</td><td>$25,000</td></tr>
+      <tr><td>Total P&amp;L</td><td class="pos">+$3,272.35</td></tr>
+      <tr><td>Trades taken</td><td>67</td></tr>
+      <tr><td>Win rate</td><td>36%</td></tr>
+      <tr><td>Average win</td><td class="pos">+$1,000.67</td></tr>
+      <tr><td>Average loss</td><td class="neg">&minus;$479.51</td></tr>
+      <tr><td>Sharpe ratio</td><td>0.15</td></tr>
+      <tr><td>Max drawdown</td><td class="neg">&minus;$7,010.00</td></tr>
+    </table>
+    <p class="statnote">Costs included: $1.25 commission per side plus one tick of slippage per trade, on one micro contract (MES, $5/point). Signals execute the day after they form &mdash; the backtest never trades on information it wouldn't have had.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it decides</h2>
+    <div class="rules">
+      <div class="rule">
+        <div class="tag">SIGNAL</div>
+        <div>
+          <h3>Two moving averages define the trend</h3>
+          <p>When the 10-day average closes above the 50-day, the market is trending up: hold one long contract. Below it: hold one short contract. Simple by design &mdash; every rule is explainable on a napkin.</p>
+        </div>
+      </div>
+      <div class="rule">
+        <div class="tag">RISK</div>
+        <div>
+          <h3>A volatility stop caps every loss</h3>
+          <p>The exit is set at 3&times; the Average True Range &mdash; a measure of how far the market moves on a typical day. Stops widen in wild markets and tighten in quiet ones, so losers get cut before they get big.</p>
+        </div>
+      </div>
+      <div class="rule">
+        <div class="tag">HONESTY</div>
+        <div>
+          <h3>No lookahead, costs included</h3>
+          <p>Every trade pays commission and slippage, and every signal waits a day before executing. Backtests are easy to flatter; this one isn't allowed to lie to me.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap chart">
+    <h2>Equity curve &mdash; $25,000 account, 2015&ndash;2026</h2>
+    <img src="equity_curve.png" alt="Line chart of account equity from 2015 to 2026, ending at $28,272">
+    <div class="cap">Generated by backtest.py &middot; matplotlib</div>
+  </div>
+</section>
+
+<section class="learn">
+  <div class="wrap">
+    <h2>What the numbers taught me</h2>
+    <p><strong>Win rate is a vanity metric.</strong> The system is wrong on nearly two of every three trades and still ends positive, because the payoff is asymmetric. Chasing a high win rate would have meant cutting winners short &mdash; the exact opposite of the edge.</p>
+    <p><strong>A 0.15 Sharpe ratio is a real finding, not a failure.</strong> The returns barely compensate for the volatility; simply holding the index would have done better over this period. Knowing precisely <em>how</em> a strategy underperforms is the point of backtesting it.</p>
+    <p><strong>Drawdown is what kills accounts.</strong> At its worst the system was down $7,010 &mdash; 28% of capital. On a funded-trader evaluation with a trailing loss limit, that drawdown fails the account long before the strategy recovers. Risk rules, not entry signals, decide survival.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/YOUR-USERNAME/trend-bot">View the code on GitHub</a>
+      <a href="https://www.linkedin.com/in/arwen-sorcenelli">LinkedIn</a>
+    </div>
+    <p class="disclaimer">Educational project built with Python, pandas, and yfinance. Backtested performance does not predict future results. Nothing here is investment advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>
